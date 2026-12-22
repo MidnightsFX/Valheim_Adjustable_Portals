@@ -1,3 +1,10 @@
+**0.10.0**
+---
+```
+- Choosing a portal destination now follows the private and guild portals of the Clans mod
+	- only portals you have permissions to use are shown
+```
+
 **0.9.0**
 ---
 ```

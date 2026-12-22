@@ -56,13 +56,17 @@ This mod aims to make portal progression more gradual, and encourage portals onl
   activate itself. The server counts every portal, including ones nobody has visited lately.
 - Fuel, item restrictions, carts, mounts and tames all work the same as through a portal pair.
 - Every qualifying portal can be travelled to, whatever it is named and whether or not it is
-  inside a ward.
+  inside a ward. With the Clans mod, that leaves out portals its players have kept to themselves
+  (see Compatibility).
 
 **Compatibility**
 - TargetPortal (Smoothbrain) is not compatible. `PortalTargetingMode` covers what it does, and this
   mod does not load while TargetPortal is installed.
 - Backpacks (Smoothbrain): what a backpack may carry through a portal follows the same boss
   progression as your own inventory.
+- Clans (1.3.0 or newer): choosing a destination follows its private and guild portals. The list,
+  map and starfield offer only the portals you may use, and mark guild ones in green and private
+  ones in violet. A portal you may not use does not let you choose a destination either.
 
 
 ## Reporting issues or feedback

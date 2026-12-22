@@ -27,6 +27,7 @@ namespace AdjustablePortals.ui {
         private const float ListTop = 96f;
         private const float FooterHeight = 64f;
         private const float RowHeight = 34f;
+        private const float AccessWidth = 60f;
         private const float ButtonWidth = 140f;
         private const float ButtonHeight = 36f;
         // Rows are real GameObjects, rebuilt on every keystroke in the filter. The filter is the
@@ -151,7 +152,11 @@ namespace AdjustablePortals.ui {
             float height = RowHeight - 2f;
             Button button = PickerUI.AddButton(row.transform, 0f, 0f, contentWidth, height, "", () => Pick(destination));
             float nameWidth = contentWidth * 0.62f;
-            PickerUI.AddText(button.transform, 10f, 0f, nameWidth - 10f, height, destination.Name, 16, TextAnchor.MiddleLeft);
+            float accessWidth = destination.Access == PortalAccess.Public ? 0f : AccessWidth;
+            PickerUI.AddText(button.transform, 10f, 0f, nameWidth - accessWidth - 10f, height, destination.Name, 16, TextAnchor.MiddleLeft);
+            if (accessWidth > 0f) {
+                PickerUI.AddText(button.transform, nameWidth - accessWidth, 0f, accessWidth, height, destination.Access.ToString(), 14, TextAnchor.MiddleLeft, PickerUI.AccessColour(destination.Access));
+            }
             PickerUI.AddText(button.transform, nameWidth, 0f, contentWidth - nameWidth - 10f, height, destination.DistanceText, 14, TextAnchor.MiddleRight, GUIManager.Instance.ValheimOrange);
             return button;
         }

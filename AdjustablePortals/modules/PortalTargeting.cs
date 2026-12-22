@@ -37,10 +37,19 @@ namespace AdjustablePortals.modules {
             public Vector3 Position;
             public Quaternion Rotation;
             public int PrefabHash;
+            public PortalAccess Access;
             // Measured from the source portal along the ground, for telling apart portals that
             // share a name - and every vanilla pair does.
             public float Distance;
             public string Direction;
+
+            /// <summary>
+            /// What it is shown as where there is no column for its access. Public goes unsaid, as
+            /// most portals are.
+            /// </summary>
+            public string Label {
+                get { return Access == PortalAccess.Public ? Name : $"{Name} ({Access})"; }
+            }
 
             public string DistanceText {
                 get { return $"{FormatDistance(Distance)} {Direction}"; }
@@ -161,12 +170,15 @@ namespace AdjustablePortals.modules {
         }
 
         /// <summary>
-        /// Everything vanilla's TeleportWorld.Teleport would refuse a trip for, plus this mod's own
-        /// requirements on the portal being left. Checked when the picker opens and again when a
-        /// destination is picked, since the player can pick up something they may not take through
-        /// in between.
+        /// Everything vanilla's TeleportWorld.Teleport would refuse a trip for, plus Clans' portal
+        /// access and this mod's own requirements on the portal being left. Checked when the picker
+        /// opens and again when a destination is picked, since the player can pick up something they
+        /// may not take through in between.
         /// </summary>
         internal static bool CanTravelFrom(TeleportWorld source, Player player, out string reason) {
+            if (ClansPortals.Refuses(source.m_nview.GetZDO(), out reason)) {
+                return false;
+            }
             if (ActivationRequirements.PortalInstanceActivatable.AreActivationRequirementsMet(source, out reason) == false) {
                 return false;
             }
@@ -198,7 +210,8 @@ namespace AdjustablePortals.modules {
         /// <remarks>
         /// Asked of the server because a client only holds the portals that have been near it this
         /// session, plus the ones vanilla happened to push out while pairing names. The server has
-        /// every portal ZDO from the moment the world loads.
+        /// every portal ZDO from the moment the world loads. Leaving out the portals Clans keeps the
+        /// player from happens here too, so that nobody is told where they are.
         /// </remarks>
         private static void RPC_RequestPortals(long sender, int id) {
             try {
@@ -207,7 +220,7 @@ namespace AdjustablePortals.modules {
                 }
                 eligibleBuffer.Clear();
                 foreach (ZDO portal in ZDOMan.instance.GetPortalList()) {
-                    if (ActivationRequirements.PortalInstanceActivatable.StoredPiecesMeetRequirement(portal)) {
+                    if (ActivationRequirements.PortalInstanceActivatable.StoredPiecesMeetRequirement(portal) && ClansPortals.MayUse(portal, sender)) {
                         eligibleBuffer.Add(portal);
                     }
                 }
@@ -219,6 +232,7 @@ namespace AdjustablePortals.modules {
                     package.Write(portal.GetPosition());
                     package.Write(portal.GetRotation());
                     package.Write(portal.GetPrefab());
+                    package.Write((int)ClansPortals.AccessOf(portal));
                     // Raw, along with who wrote it. The name is filtered on the client that shows
                     // it, the same as vanilla filters the portal's own hover text.
                     package.Write(portal.GetString(ZDOVars.s_tag));
@@ -271,6 +285,7 @@ namespace AdjustablePortals.modules {
                 destination.Position = package.ReadVector3();
                 destination.Rotation = package.ReadQuaternion();
                 destination.PrefabHash = package.ReadInt();
+                destination.Access = (PortalAccess)package.ReadInt();
                 string tag = package.ReadString();
                 string author = package.ReadString();
                 if (destination.Id == sourceId) {

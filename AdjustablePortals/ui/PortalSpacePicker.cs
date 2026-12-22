@@ -133,7 +133,7 @@ namespace AdjustablePortals.ui {
             Marker nearest = null;
             foreach (Destination destination in destinations) {
                 Marker marker = AddMarker(destination, new Vector2(destination.Position.x, destination.Position.z),
-                    PickerUI.PortalIcon(destination.PrefabHash), destination.Name, Color.white, MarkerSize);
+                    PickerUI.PortalIcon(destination.PrefabHash), destination.Label, Color.white, MarkerSize);
                 if (nearest == null || destination.Distance < nearest.Destination.Distance) {
                     nearest = marker;
                 }
@@ -177,7 +177,7 @@ namespace AdjustablePortals.ui {
                 destination != null ? GUIManager.Instance.ValheimBeige : SourceTint);
 
             if (destination != null) {
-                marker.Glow = PickerUI.AddPortalGlow(glowRoot, size);
+                marker.Glow = PickerUI.AddPortalGlow(glowRoot, size, destination.Access);
                 Button button = go.AddComponent<Button>();
                 button.targetGraphic = image;
                 button.onClick.AddListener(() => Pick(destination));
@@ -266,7 +266,7 @@ namespace AdjustablePortals.ui {
             // Drawn over its neighbours, label and all.
             marker.Rect.SetAsLastSibling();
             marker.Glow.SetAsLastSibling();
-            footer.text = $"{marker.Destination.Name}   {marker.Destination.DistanceText}";
+            footer.text = $"{marker.Destination.Label}   {marker.Destination.DistanceText}";
             // A gamepad can move the selection onto a portal that is out of view.
             if (fromSelection && IsInView(marker) == false) {
                 viewCentre = marker.WorldXZ;

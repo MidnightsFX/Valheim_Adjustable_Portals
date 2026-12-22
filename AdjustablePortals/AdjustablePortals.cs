@@ -15,11 +15,12 @@ namespace AdjustablePortals
     // Chooses portal destinations itself, and both would take over the same portal trigger.
     [BepInIncompatibility("org.bepinex.plugins.targetportal")]
     [BepInDependency(Compatibility.BackpacksGUID, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(ClansPortals.ClansGUID, BepInDependency.DependencyFlags.SoftDependency)]
     internal class AdjustablePortals : BaseUnityPlugin
     {
         public const string PluginGUID = "MidnightsFX.AdjustablePortals";
         public const string PluginName = "AdjustablePortals";
-        public const string PluginVersion = "0.9.0";
+        public const string PluginVersion = "0.10.0";
         internal static Harmony Harmony = new Harmony(PluginGUID);
 
         // Set in Awake, not here: a static initialiser can run before BepInEx has registered this plugin, and Jotunn

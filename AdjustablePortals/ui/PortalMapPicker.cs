@@ -54,7 +54,7 @@ namespace AdjustablePortals.ui {
             vanillaMinZoom = map.m_minZoom;
             map.m_minZoom = vanillaMinZoom / ExtraZoomIn;
             foreach (Destination destination in destinations) {
-                Minimap.PinData pin = map.AddPin(destination.Position, Minimap.PinType.None, destination.Name, save: false, isChecked: false);
+                Minimap.PinData pin = map.AddPin(destination.Position, Minimap.PinType.None, destination.Label, save: false, isChecked: false);
                 // PinType.None has no sprite of its own. Set before the next UpdatePins, which is
                 // the only time the pin's icon is read.
                 pin.m_icon = PickerUI.PortalIcon(destination.PrefabHash);
@@ -62,7 +62,7 @@ namespace AdjustablePortals.ui {
 
                 // First in the pin root, so it draws behind every pin on the map; PinGlows
                 // moves it onto its pin.
-                RectTransform glow = PickerUI.AddPortalGlow(map.m_pinRootLarge, map.m_pinSizeLarge);
+                RectTransform glow = PickerUI.AddPortalGlow(map.m_pinRootLarge, map.m_pinSizeLarge, destination.Access);
                 glow.SetAsFirstSibling();
                 glow.gameObject.SetActive(false);
                 glows[pin] = glow;

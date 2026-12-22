@@ -22,6 +22,9 @@ namespace AdjustablePortals.modules {
                 if (plugins.TryGetValue(BackpacksGUID, out backpacksPlugin) && backpacksPlugin != null) {
                     IsBackpacksInstalled = true;
                 }
+                if (plugins.TryGetValue(ClansPortals.ClansGUID, out BepInEx.BaseUnityPlugin clansPlugin) && clansPlugin != null) {
+                    ClansPortals.Bind(clansPlugin);
+                }
             } catch {
                 Logger.LogWarning("Unable to check mod compatibility. Ensure that Bepinex can load.");
             }
