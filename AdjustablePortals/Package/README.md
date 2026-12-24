@@ -56,17 +56,31 @@ This mod aims to make portal progression more gradual, and encourage portals onl
   activate itself. The server counts every portal, including ones nobody has visited lately.
 - Fuel, item restrictions, carts, mounts and tames all work the same as through a portal pair.
 - Every qualifying portal can be travelled to, whatever it is named and whether or not it is
-  inside a ward. With the Clans mod, that leaves out portals its players have kept to themselves
-  (see Compatibility).
+  inside a ward, except the private and guild portals you may not use. Private ones are marked in
+  violet and guild ones in green.
+
+**Private portals**
+- Off by default. Turn on `EnablePrivatePortals` to use them.
+- The window that names a portal has a box beside it for who can use the portal. Pick `Private` or
+  `Public` there and press OK, which saves the name too. On a gamepad, the bumpers change the choice.
+  Portals start public, and only its builder can make one private.
+- Only its builder can go through a private portal, name it, make it public again or take it down
+  with a hammer, with any of their characters. Weapons and creatures can still break it.
+- Both ends count: nobody goes through a public portal to someone else's private one.
+- A private portal links only to its builder's other portals, so a stranger's portal with the same
+  name cannot take its place.
+- Turning `EnablePrivatePortals` off again opens every private portal to everyone.
 
 **Compatibility**
 - TargetPortal (Smoothbrain) is not compatible. `PortalTargetingMode` covers what it does, and this
   mod does not load while TargetPortal is installed.
 - Backpacks (Smoothbrain): what a backpack may carry through a portal follows the same boss
   progression as your own inventory.
-- Clans (1.3.0 or newer): choosing a destination follows its private and guild portals. The list,
-  map and starfield offer only the portals you may use, and mark guild ones in green and private
-  ones in violet. A portal you may not use does not let you choose a destination either.
+- Advanced Portals (RandyKnapp): its portals follow every setting here, and can be picked as destinations.
+  An item goes through one if that portal's own list or the boss progression allows it, in a cart too.
+  `NonTeleportableItems` still never go through.
+- Clans (1.3.0 or newer): with private portals on, the box also offers `Guild`, when your rank may make a
+  portal your guild's. Clans decides who may use and change guild portals.
 
 
 ## Reporting issues or feedback

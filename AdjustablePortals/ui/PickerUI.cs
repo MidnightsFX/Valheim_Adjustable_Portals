@@ -164,6 +164,22 @@ namespace AdjustablePortals.ui {
             return button;
         }
 
+        /// <summary>
+        /// A checkbox with its label to the right. Clicking either switches it.
+        /// </summary>
+        internal static Toggle AddToggle(Transform parent, float x, float y, float size, float w, string text, Color color) {
+            GameObject go = GUIManager.Instance.CreateToggle(parent, size, size);
+            // Jotunn parents it keeping its world scale, which undoes the canvas's own scaling.
+            go.transform.localScale = Vector3.one;
+            PlaceTopLeft((RectTransform)go.transform, x, y, size, size);
+            UnityEngine.Object.Destroy(go.transform.Find("Label").gameObject);
+            Text label = AddText(go.transform, size + 8f, 0f, w - size - 8f, size, text, 16, TextAnchor.MiddleLeft, color);
+            label.raycastTarget = true;
+            Toggle toggle = go.GetComponent<Toggle>();
+            toggle.navigation = new Navigation { mode = Navigation.Mode.None };
+            return toggle;
+        }
+
         internal static InputField AddTextField(Transform parent, float x, float y, float w, float h, string placeholder) {
             GameObject go = GUIManager.Instance.CreateInputField(
                 parent: parent,

@@ -25,6 +25,9 @@ namespace AdjustablePortals.modules {
                 if (plugins.TryGetValue(ClansPortals.ClansGUID, out BepInEx.BaseUnityPlugin clansPlugin) && clansPlugin != null) {
                     ClansPortals.Bind(clansPlugin);
                 }
+                if (plugins.TryGetValue(AdvancedPortals.AdvancedPortalsGUID, out BepInEx.BaseUnityPlugin advancedPortalsPlugin) && advancedPortalsPlugin != null) {
+                    AdvancedPortals.Bind(advancedPortalsPlugin);
+                }
             } catch {
                 Logger.LogWarning("Unable to check mod compatibility. Ensure that Bepinex can load.");
             }

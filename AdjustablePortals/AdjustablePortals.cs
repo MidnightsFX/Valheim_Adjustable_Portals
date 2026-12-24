@@ -16,6 +16,7 @@ namespace AdjustablePortals
     [BepInIncompatibility("org.bepinex.plugins.targetportal")]
     [BepInDependency(Compatibility.BackpacksGUID, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(ClansPortals.ClansGUID, BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency(AdvancedPortals.AdvancedPortalsGUID, BepInDependency.DependencyFlags.SoftDependency)]
     internal class AdjustablePortals : BaseUnityPlugin
     {
         public const string PluginGUID = "MidnightsFX.AdjustablePortals";

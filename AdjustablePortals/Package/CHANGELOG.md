@@ -1,8 +1,10 @@
 **0.10.0**
 ---
 ```
-- Choosing a portal destination now follows the private and guild portals of the Clans mod
-	- only portals you have permissions to use are shown
+- Servers can now let players make portals private when naming them, so only the player who built one can use, rename or take it down.
+	- Works with the guild portals of the Clans mod.
+- Choosing a portal destination only shows portals you have permission to use
+- Works with the portals of the Advanced Portals mod.
 ```
 
 **0.9.0**

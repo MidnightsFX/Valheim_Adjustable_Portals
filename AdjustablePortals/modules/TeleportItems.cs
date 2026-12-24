@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
+using UnityEngine;
 
 namespace AdjustablePortals.modules {
     public static class TeleportItems {
@@ -109,8 +110,9 @@ namespace AdjustablePortals.modules {
                 }
 
                 // Runs twice a second for every portal the player stands near, so no LINQ here.
+                Component advancedPortal = AdvancedPortals.Current;
                 for (int i = 0; i < items.Count; i++) {
-                    if (PerPlayerTeleportableItems.IsItemTeleportable(items[i]) == false) {
+                    if (PerPlayerTeleportableItems.IsItemTeleportable(items[i]) == false && AdvancedPortals.Allows(advancedPortal, items[i]) == false) {
                         return;
                     }
                 }

@@ -4,21 +4,13 @@ using System.Reflection;
 namespace AdjustablePortals.modules {
 
     /// <summary>
-    /// Who a portal lets through, for the destination pickers. Numbered as sent in the portal list.
-    /// </summary>
-    internal enum PortalAccess {
-        Public = 0,
-        Guild = 1,
-        Private = 2,
-    }
-
-    /// <summary>
-    /// Portal access as the Clans mod keeps it, read through its Clans.API. Without Clans, or with one
-    /// too old to have portal access, every portal is public.
+    /// Guild portals, which belong to the Clans mod, reached through its Clans.API. Without Clans, or
+    /// with one too old to have them, no portal is a guild's.
     /// </summary>
     /// <remarks>
-    /// Clans refuses trips in TeleportWorld.Teleport, which picking a destination never reaches, so
-    /// PortalTargeting asks about both ends itself.
+    /// Clans enforces its own portals everywhere but on the trips PortalTargeting makes, which never
+    /// reach TeleportWorld.Teleport. What it hands over is the switch: while private portals are on,
+    /// PortalAccessBox offers all three kinds in the naming window.
     /// </remarks>
     internal static class ClansPortals {
 
@@ -26,48 +18,82 @@ namespace AdjustablePortals.modules {
 
         private static Func<string> getLocalAccountId = null;
         private static Func<long, string> getAccountIdOfPeer = null;
-        private static Func<ZDO, string> getPortalAccess = null;
+        private static Func<string, long> getClanIdOf = null;
+        private static Func<ZDO, long> getPortalClanId = null;
         private static Func<ZDO, string, bool> canUsePortal = null;
+        private static Func<ZDO, string, bool> canChangePortal = null;
+        private static Func<ZDO, string, bool> canClaimPortal = null;
         private static Func<ZDO, string, string> getPortalRefusal = null;
+        private static Func<ZDO, long, bool> setPortalClan = null;
         private static bool available = false;
 
         internal static void Bind(BepInEx.BaseUnityPlugin clansPlugin) {
             Type api = clansPlugin.GetType().Assembly.GetType("Clans.API");
-            getLocalAccountId = Endpoint<Func<string>>(api, "GetLocalAccountId");
-            getAccountIdOfPeer = Endpoint<Func<long, string>>(api, "GetAccountIdOfPeer", typeof(long));
-            getPortalAccess = Endpoint<Func<ZDO, string>>(api, "GetPortalAccess", typeof(ZDO));
-            canUsePortal = Endpoint<Func<ZDO, string, bool>>(api, "CanUsePortal", typeof(ZDO), typeof(string));
-            getPortalRefusal = Endpoint<Func<ZDO, string, string>>(api, "GetPortalRefusal", typeof(ZDO), typeof(string));
-            available = getLocalAccountId != null && getAccountIdOfPeer != null && getPortalAccess != null &&
-                canUsePortal != null && getPortalRefusal != null;
+            Action<Func<bool>> handlePortalSwitch = null;
+            available = Endpoint(api, "GetLocalAccountId", ref getLocalAccountId) &&
+                Endpoint(api, "GetAccountIdOfPeer", ref getAccountIdOfPeer) &&
+                Endpoint(api, "GetClanIdOf", ref getClanIdOf) &&
+                Endpoint(api, "GetPortalClanId", ref getPortalClanId) &&
+                Endpoint(api, "CanUsePortal", ref canUsePortal) &&
+                Endpoint(api, "CanChangePortal", ref canChangePortal) &&
+                Endpoint(api, "CanClaimPortal", ref canClaimPortal) &&
+                Endpoint(api, "GetPortalRefusal", ref getPortalRefusal) &&
+                Endpoint(api, "SetPortalClan", ref setPortalClan) &&
+                Endpoint(api, "HandlePortalSwitch", ref handlePortalSwitch);
             if (available) {
-                Logger.LogInfo("Clans detected, choosing a destination will follow its portal access.");
+                handlePortalSwitch(() => PrivatePortals.Enabled);
+                Logger.LogInfo("Clans detected, its guild portals are supported.");
             }
         }
 
-        private static T Endpoint<T>(Type api, string name, params Type[] parameters) where T : Delegate {
-            MethodInfo method = api != null ? api.GetMethod(name, parameters) : null;
-            return method != null ? (T)Delegate.CreateDelegate(typeof(T), method, throwOnBindFailure: false) : null;
+        private static bool Endpoint<T>(Type api, string name, ref T endpoint) where T : Delegate {
+            Type[] parameters = Array.ConvertAll(typeof(T).GetMethod("Invoke").GetParameters(), p => p.ParameterType);
+            MethodInfo method = api?.GetMethod(name, parameters);
+            endpoint = method != null ? (T)Delegate.CreateDelegate(typeof(T), method, throwOnBindFailure: false) : null;
+            return endpoint != null;
+        }
+
+        internal static string LocalAccount() {
+            return available ? getLocalAccountId() : "";
+        }
+
+        internal static string AccountOfPeer(long peerId) {
+            return available ? getAccountIdOfPeer(peerId) : "";
+        }
+
+        internal static bool IsGuilds(ZDO portal) {
+            return available && getPortalClanId(portal) != 0L;
+        }
+
+        internal static bool MayUse(ZDO portal, string account) {
+            return available == false || canUsePortal(portal, account);
+        }
+
+        internal static bool MayChange(ZDO portal, string account) {
+            return available == false || canChangePortal(portal, account);
         }
 
         /// <summary>
-        /// Whether the player on the other end of <paramref name="peerId"/> may use the portal. For the
-        /// server, which knows every portal and every player's clan.
+        /// Whether the account may make the portal its own clan's.
         /// </summary>
-        internal static bool MayUse(ZDO portal, long peerId) {
-            return available == false || canUsePortal(portal, getAccountIdOfPeer(peerId));
-        }
-
-        internal static PortalAccess AccessOf(ZDO portal) {
-            return available && Enum.TryParse(getPortalAccess(portal), true, out PortalAccess access) ? access : PortalAccess.Public;
+        internal static bool MayClaim(ZDO portal, string account) {
+            return available && canClaimPortal(portal, account);
         }
 
         /// <summary>
-        /// Whether the local player is turned away from the portal, and what Clans tells them.
+        /// What Clans tells the local player when it turns them away from the portal, or "".
         /// </summary>
-        internal static bool Refuses(ZDO portal, out string reason) {
-            reason = available ? getPortalRefusal(portal, getLocalAccountId()) : "";
-            return reason.Length > 0;
+        internal static string Refusal(ZDO portal) {
+            return available ? getPortalRefusal(portal, getLocalAccountId()) : "";
+        }
+
+        /// <summary>
+        /// Makes the portal the account's clan's, or no clan's. Server only.
+        /// </summary>
+        internal static void SetGuild(ZDO portal, bool guild, string account) {
+            if (available) {
+                setPortalClan(portal, guild ? getClanIdOf(account) : 0L);
+            }
         }
     }
 }

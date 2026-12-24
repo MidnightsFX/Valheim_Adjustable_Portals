@@ -112,7 +112,7 @@ namespace AdjustablePortals.modules {
             if (cart == null) {
                 return false;
             }
-            return IsCartTeleportable(cart, portal.m_allowAllItems, out blockedBy) == false;
+            return IsCartTeleportable(cart, portal.m_allowAllItems, AdvancedPortals.Of(portal), out blockedBy) == false;
         }
 
         private static Vector3 CompanionOffset(int index) {
@@ -169,9 +169,10 @@ namespace AdjustablePortals.modules {
 
         /// <summary>
         /// Whether every item in the cart may go through a portal, judged by the same progression
-        /// allowances that apply to the player's own inventory.
+        /// allowances that apply to the player's own inventory, or let through by the advanced portal
+        /// itself.
         /// </summary>
-        internal static bool IsCartTeleportable(Vagon cart, bool allowAllItems, out string blockedBy) {
+        private static bool IsCartTeleportable(Vagon cart, bool allowAllItems, Component advancedPortal, out string blockedBy) {
             blockedBy = "";
             if (cart == null || cart.m_container == null) {
                 return true;
@@ -194,7 +195,7 @@ namespace AdjustablePortals.modules {
                     if (allowAllItems || teleportAllKey) {
                         continue;
                     }
-                    if (TeleportItems.PerPlayerTeleportableItems.IsItemTeleportable(item)) {
+                    if (TeleportItems.PerPlayerTeleportableItems.IsItemTeleportable(item) || AdvancedPortals.Allows(advancedPortal, item)) {
                         continue;
                     }
                 }
@@ -574,7 +575,7 @@ namespace AdjustablePortals.modules {
                 if (cart == null) {
                     return;
                 }
-                if (IsCartTeleportable(cart, allowAllItems, out string _) == false) {
+                if (IsCartTeleportable(cart, allowAllItems, AdvancedPortals.Current, out string _) == false) {
                     __result = false;
                 }
             }
@@ -608,7 +609,7 @@ namespace AdjustablePortals.modules {
                 if (ValConfig.EnableTeleportCarts.Value) {
                     Vagon cart = GetAttachedCart(__instance);
                     if (cart != null) {
-                        if (IsCartTeleportable(cart, portal.m_allowAllItems, out string blockedBy)) {
+                        if (IsCartTeleportable(cart, portal.m_allowAllItems, AdvancedPortals.Of(portal), out string blockedBy)) {
                             __state.Cart = cart;
                         } else {
                             // The portal checked the cart before the trip, but a trip that waited on

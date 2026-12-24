@@ -42,6 +42,7 @@ namespace AdjustablePortals {
         public static ConfigEntry<bool> EnableTeleportCarts;
         public static ConfigEntry<bool> ReattachCartAfterTeleport;
         public static ConfigEntry<PortalTargeting.TargetingMode> PortalTargetingMode;
+        public static ConfigEntry<bool> EnablePrivatePortals;
 
 
         public ValConfig(ConfigFile cf) {
@@ -65,7 +66,7 @@ namespace AdjustablePortals {
             Logger.LogInfo($"Server configuration applied ({(e.InitialSynchronization ? "on join" : "update")}). " +
                 $"Nearby pieces required: {(EnablePortalPieceRequirements.Value ? PortalNearbyPiecesForActivation.Value.ToString() : "off")}, " +
                 $"fuel required: {EnablePortalRequireFuel.Value}, item progression: {EnablePortalProgression.Value}, private keys: {UsePrivateKeys.Value}, " +
-                $"portal targeting: {PortalTargetingMode.Value}, boss fights elsewhere block portals: {BossFightsElsewhereBlockPortals.Value}.");
+                $"portal targeting: {PortalTargetingMode.Value}, private portals: {EnablePrivatePortals.Value}, boss fights elsewhere block portals: {BossFightsElsewhereBlockPortals.Value}.");
         }
 
         private void CreateConfigValues(ConfigFile Config) {
@@ -106,6 +107,8 @@ namespace AdjustablePortals {
                 "SelectInSpace: stepping into a portal shows every other portal at its rough position against a starfield rather than the map, so it works without a map. " +
                 "In every mode but Vanilla, a portal is only offered as a destination once it has the nearby building pieces it needs to activate itself.");
             PortalTargetingMode.SettingChanged += PortalTargeting.TargetingModeChanged;
+
+            EnablePrivatePortals = BindServerConfig("PrivatePortals", "EnablePrivatePortals", false, "When enabled, players can make a portal they built private in its naming window, so that only they can use, rename or take it down. When disabled, private portals are open to everyone, and stay marked for when this is turned back on.");
 
 
             EnablePortalProgression = BindServerConfig("PortalProgression", "EnablePortalProgression", true, "When enabled, the items listed below may be taken through portals once their boss is defeated. Turn this off to keep the game's usual item restrictions. NonTeleportableItems applies either way.");

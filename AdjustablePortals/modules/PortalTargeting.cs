@@ -170,13 +170,13 @@ namespace AdjustablePortals.modules {
         }
 
         /// <summary>
-        /// Everything vanilla's TeleportWorld.Teleport would refuse a trip for, plus Clans' portal
-        /// access and this mod's own requirements on the portal being left. Checked when the picker
-        /// opens and again when a destination is picked, since the player can pick up something they
-        /// may not take through in between.
+        /// Everything vanilla's TeleportWorld.Teleport would refuse a trip for, plus portals kept
+        /// private or for a guild and this mod's own requirements on the portal being left. Checked
+        /// when the picker opens and again when a destination is picked, since the player can pick up
+        /// something they may not take through in between.
         /// </summary>
         internal static bool CanTravelFrom(TeleportWorld source, Player player, out string reason) {
-            if (ClansPortals.Refuses(source.m_nview.GetZDO(), out reason)) {
+            if (PrivatePortals.Refuses(source.m_nview.GetZDO(), out reason)) {
                 return false;
             }
             if (ActivationRequirements.PortalInstanceActivatable.AreActivationRequirementsMet(source, out reason) == false) {
@@ -196,7 +196,7 @@ namespace AdjustablePortals.modules {
                 reason = $"$msg_noteleport ({blockedBy})";
                 return false;
             }
-            if (player.IsTeleportable(source.m_allowAllItems) == false) {
+            if (AdvancedPortals.IsTeleportable(player, source) == false) {
                 reason = "$msg_noteleport";
                 return false;
             }
@@ -210,8 +210,8 @@ namespace AdjustablePortals.modules {
         /// <remarks>
         /// Asked of the server because a client only holds the portals that have been near it this
         /// session, plus the ones vanilla happened to push out while pairing names. The server has
-        /// every portal ZDO from the moment the world loads. Leaving out the portals Clans keeps the
-        /// player from happens here too, so that nobody is told where they are.
+        /// every portal ZDO from the moment the world loads. Leaving out the private and guild
+        /// portals the player may not use happens here too, so that nobody is told where they are.
         /// </remarks>
         private static void RPC_RequestPortals(long sender, int id) {
             try {
@@ -219,8 +219,9 @@ namespace AdjustablePortals.modules {
                     return;
                 }
                 eligibleBuffer.Clear();
+                PrivatePortals.PortalUser user = PrivatePortals.UserOf(sender, out _);
                 foreach (ZDO portal in ZDOMan.instance.GetPortalList()) {
-                    if (ActivationRequirements.PortalInstanceActivatable.StoredPiecesMeetRequirement(portal) && ClansPortals.MayUse(portal, sender)) {
+                    if (ActivationRequirements.PortalInstanceActivatable.StoredPiecesMeetRequirement(portal) && PrivatePortals.MayUse(portal, user)) {
                         eligibleBuffer.Add(portal);
                     }
                 }
@@ -232,7 +233,7 @@ namespace AdjustablePortals.modules {
                     package.Write(portal.GetPosition());
                     package.Write(portal.GetRotation());
                     package.Write(portal.GetPrefab());
-                    package.Write((int)ClansPortals.AccessOf(portal));
+                    package.Write((int)PrivatePortals.AccessOf(portal));
                     // Raw, along with who wrote it. The name is filtered on the client that shows
                     // it, the same as vanilla filters the portal's own hover text.
                     package.Write(portal.GetString(ZDOVars.s_tag));
